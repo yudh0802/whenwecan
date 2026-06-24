@@ -20,7 +20,16 @@ const POLL_ID_ALPHABET =
 let _client: Redis | null = null;
 function redis(): Redis {
   if (_client) return _client;
-  _client = Redis.fromEnv();
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (!url || !token) {
+    throw new Error(
+      "Missing Upstash credentials: set UPSTASH_REDIS_REST_URL/TOKEN or KV_REST_API_URL/TOKEN",
+    );
+  }
+  _client = new Redis({ url, token });
   return _client;
 }
 
